@@ -21,7 +21,18 @@ export class CoffeesService {
     private readonly flavorRepository: Repository<Flavor>,
   ) {}
 
-  findAll(paginationQuery: PaginationQueryDto) {
+  async create(createCoffeeDto: CreateCoffeeDto): Promise<Coffee> {
+    const flavors = await Promise.all(
+      createCoffeeDto.flavors.map((name) => this.preloadFlavorByName(name)),
+    );
+    const coffee = this.coffeeRepository.create({
+      ...createCoffeeDto,
+      flavors,
+    });
+    return this.coffeeRepository.save(coffee);
+  }
+
+  findAll(paginationQuery: PaginationQueryDto): Promise<Coffee[]> {
     const { limit = 10, offset = 0 } = paginationQuery;
     return this.coffeeRepository.find({
       relations: ['flavors'],
@@ -30,7 +41,7 @@ export class CoffeesService {
     });
   }
 
-  async findOne(id: string) {
+  async findOne(id: string): Promise<Coffee> {
     // const coffee = await this.coffeeRepository.findOne(+id);
     const coffee = await this.coffeeRepository.findOne({
       where: { id: +id },
@@ -42,18 +53,7 @@ export class CoffeesService {
     return coffee;
   }
 
-  async create(createCoffeeDto: CreateCoffeeDto) {
-    const flavors = await Promise.all(
-      createCoffeeDto.flavors.map((name) => this.preloadFlavorByName(name)),
-    );
-    const coffee = this.coffeeRepository.create({
-      ...createCoffeeDto,
-      flavors,
-    });
-    return this.coffeeRepository.save(coffee);
-  }
-
-  async update(id: string, updateCoffeeDto: UpdateCoffeeDto) {
+  async update(id: string, updateCoffeeDto: UpdateCoffeeDto): Promise<Coffee> {
     const flavors =
       updateCoffeeDto.flavors &&
       (await Promise.all(

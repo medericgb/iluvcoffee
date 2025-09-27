@@ -12,7 +12,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
       host: 'localhost',
       port: 5432,
       password: 'Pass123',
-      database: 'postgres',
+      database: 'Coffee_DB',
       autoLoadEntities: true,
       synchronize: true,
     }),

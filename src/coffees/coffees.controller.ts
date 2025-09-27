@@ -17,6 +17,11 @@ import { PaginationQueryDto } from 'src/common/dto/pagination-query.dto';
 export class CoffeesController {
   constructor(private readonly coffeesService: CoffeesService) {}
 
+  @Post()
+  create(@Body() createCoffeeDto: CreateCoffeeDto) {
+    return this.coffeesService.create(createCoffeeDto);
+  }
+
   @Get()
   findAll(@Query() paginationQuery: PaginationQueryDto) {
     // const { limit = 10, offset = 0 } = paginationQuery;
@@ -26,11 +31,6 @@ export class CoffeesController {
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.coffeesService.findOne(id);
-  }
-
-  @Post()
-  create(@Body() createCoffeeDto: CreateCoffeeDto) {
-    return this.coffeesService.create(createCoffeeDto);
   }
 
   @Patch(':id')
